@@ -14,25 +14,30 @@
 
   <style>
     :root {
-      --bg: #030407; --surface: rgba(14, 17, 24, 0.72);
+      --bg: #030407; --surface: rgba(14, 17, 24, 0.78);
       --border: rgba(255, 255, 255, 0.11); --border-bright: rgba(255, 255, 255, 0.24);
       --text: #f4f6fa; --muted: #8b95a7; --ice: #93c5fd; --online: #34d399; --warn: #fbbf24;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box; margin: 0; padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
     html, body {
-      width: 100%; height: 100%; background: var(--bg); color: var(--text);
+      width: 100%; height: 100%; height: 100dvh; background: var(--bg); color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-      overflow: hidden;
+      overflow: hidden; overscroll-behavior: none;
     }
     #spaceCanvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
     .screen {
-      position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; padding: 24px; transition: opacity 0.6s ease, transform 0.6s ease;
+      position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh; z-index: 2;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px; transition: opacity 0.5s ease, transform 0.5s ease;
     }
     .screen.hidden { opacity: 0; pointer-events: none; transform: scale(0.98); }
     #splashScreen { background: radial-gradient(circle at center, rgba(255,255,255,0.04) 0%, #030407 70%); z-index: 10; }
-    #maintScreen { z-index: 9; background: rgba(3, 4, 7, 0.45); }
-    #adminModal { z-index: 20; background: rgba(3, 4, 7, 0.75); }
+    #maintScreen { z-index: 9; background: rgba(3, 4, 7, 0.35); }
+    #adminModal { z-index: 20; background: rgba(3, 4, 7, 0.8); }
     .orbit-stage {
       position: relative; width: 210px; height: 210px; display: flex;
       align-items: center; justify-content: center; margin-bottom: 28px; perspective: 900px;
@@ -66,20 +71,20 @@
     .glass-card {
       width: 100%; max-width: 390px; background: var(--surface); backdrop-filter: blur(22px);
       -webkit-backdrop-filter: blur(22px); border: 1px solid var(--border); border-radius: 26px;
-      padding: 28px 24px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+      padding: 28px 24px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
     }
     .pill-tag {
       display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; letter-spacing: 1.2px;
       color: var(--ice); background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border);
-      padding: 6px 12px; border-radius: 999px; margin-bottom: 16px;
+      padding: 6px 12px; border-radius: 999px; margin-bottom: 16px; user-select: none;
     }
-    .pill-tag.warn { color: var(--warn); border-color: rgba(251, 191, 36, 0.35); background: rgba(251, 191, 36, 0.08); }
+    .pill-tag.warn { color: var(--warn); border-color: rgba(251, 191, 36, 0.35); background: rgba(251, 191, 36, 0.08); cursor: pointer; }
     .warn-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--warn); box-shadow: 0 0 8px var(--warn); animation: pulseWarn 1.5s infinite; }
     @keyframes pulseWarn { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.8); } }
     .card-title { font-size: 24px; font-weight: 700; margin-bottom: 10px; line-height: 1.25; }
     .card-desc { font-size: 14px; line-height: 1.55; color: var(--muted); margin-bottom: 20px; }
     .text-input {
-      width: 100%; background: rgba(5, 7, 12, 0.85); border: 1px solid var(--border-bright);
+      width: 100%; background: rgba(5, 7, 12, 0.9); border: 1px solid var(--border-bright);
       border-radius: 15px; padding: 15px 16px; color: var(--text); font-size: 16px; outline: none; margin-bottom: 14px; font-family: inherit;
     }
     .primary-btn {
@@ -94,8 +99,8 @@
     #chatScreen { padding: 0; justify-content: space-between; align-items: stretch; }
     .chat-header {
       display: flex; align-items: center; justify-content: space-between;
-      padding: calc(12px + env(safe-area-inset-top)) 16px 12px; background: rgba(3, 4, 7, 0.72);
-      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-bottom: 1px solid var(--border); z-index: 5;
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px; background: rgba(3, 4, 7, 0.78);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-bottom: 1px solid var(--border); z-index: 6;
     }
     .header-left, .header-right { display: flex; align-items: center; gap: 10px; }
     .ai-avatar {
@@ -113,19 +118,34 @@
       width: 34px; height: 34px; border-radius: 50%; background: rgba(255, 255, 255, 0.06);
       border: 1px solid var(--border); color: var(--text); display: flex; align-items: center; justify-content: center; cursor: pointer;
     }
-    .messages-area { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 18px 16px; display: flex; flex-direction: column; gap: 14px; }
-    .msg { max-width: 86%; padding: 15px 17px; border-radius: 20px; font-size: 15px; line-height: 1.55; word-wrap: break-word; }
-    .msg.ai { align-self: flex-start; background: var(--surface); backdrop-filter: blur(16px); border: 1px solid var(--border); border-top-left-radius: 6px; }
-    .msg-label { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; letter-spacing: 1px; color: var(--muted); margin-bottom: 8px; }
+    .messages-area {
+      flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      padding: 16px 16px 12px; display: flex; flex-direction: column; gap: 14px; z-index: 2;
+    }
+    .msg-wrap { display: flex; flex-direction: column; max-width: 86%; }
+    .msg-wrap.ai { align-self: flex-start; }
+    .msg-wrap.user { align-self: flex-end; align-items: flex-end; }
+    .msg-time { font-size: 11px; color: var(--muted); margin-bottom: 4px; padding: 0 6px; letter-spacing: 0.3px; }
+    .msg { width: 100%; padding: 14px 16px; border-radius: 20px; font-size: 15px; line-height: 1.55; word-wrap: break-word; }
+    .msg.ai { background: var(--surface); backdrop-filter: blur(16px); border: 1px solid var(--border); border-top-left-radius: 6px; }
+    .msg-label { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; letter-spacing: 1px; color: var(--muted); margin-bottom: 6px; }
     .msg-label span { width: 6px; height: 6px; border-radius: 50%; background: #e2e8f0; }
-    .msg.user { align-self: flex-end; background: linear-gradient(135deg, #f8fafc 0%, #cbd5e1 100%); color: #05070c; font-weight: 500; border-bottom-right-radius: 6px; }
+    .msg.user { background: linear-gradient(135deg, #f8fafc 0%, #cbd5e1 100%); color: #05070c; font-weight: 500; border-bottom-right-radius: 6px; }
     .msg pre { background: rgba(0, 0, 0, 0.65); border: 1px solid var(--border); padding: 10px; border-radius: 10px; overflow-x: auto; margin: 8px 0; font-size: 13px; }
-    .bottom-dock { padding: 8px 0 calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(to top, rgba(3, 4, 7, 0.96) 65%, rgba(3, 4, 7, 0)); z-index: 5; }
-    .chips-row { display: flex; gap: 8px; overflow-x: auto; padding: 0 16px 10px; scrollbar-width: none; }
+    .gen-pulse { display: inline-flex; align-items: center; gap: 6px; color: var(--ice); font-weight: 500; }
+    .gen-dots span { animation: dotBlink 1.4s infinite both; font-weight: 800; }
+    .gen-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .gen-dots span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes dotBlink { 0%, 80%, 100% { opacity: 0.2; } 40% { opacity: 1; } }
+    .bottom-dock {
+      position: relative; z-index: 8; padding: 6px 0 calc(12px + env(safe-area-inset-bottom));
+      background: linear-gradient(to top, rgba(3, 4, 7, 0.98) 72%, rgba(3, 4, 7, 0));
+    }
+    .chips-row { display: flex; gap: 8px; overflow-x: auto; padding: 4px 16px 12px; scrollbar-width: none; }
     .chips-row::-webkit-scrollbar { display: none; }
-    .chip { flex-shrink: 0; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border); color: #e2e8f0; padding: 8px 14px; border-radius: 999px; font-size: 13px; cursor: pointer; }
-    .input-bar { display: flex; align-items: center; gap: 10px; padding: 0 16px; }
-    .chat-input { flex: 1; background: rgba(16, 20, 28, 0.9); border: 1px solid var(--border-bright); border-radius: 999px; padding: 13px 18px; color: var(--text); font-size: 16px; outline: none; }
+    .chip { flex-shrink: 0; background: rgba(255, 255, 255, 0.07); border: 1px solid var(--border); color: #e2e8f0; padding: 8px 14px; border-radius: 999px; font-size: 13px; cursor: pointer; }
+    .input-bar { display: flex; align-items: center; gap: 10px; padding: 0 16px; position: relative; z-index: 9; }
+    .chat-input { flex: 1; background: rgba(16, 20, 28, 0.95); border: 1px solid var(--border-bright); border-radius: 999px; padding: 13px 18px; color: var(--text); font-size: 16px; outline: none; }
     .send-btn { width: 46px; height: 46px; border-radius: 50%; border: none; background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%); color: #030407; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
     .send-btn:disabled { opacity: 0.45; }
   </style>
@@ -156,7 +176,7 @@
 
   <section id="maintScreen" class="screen hidden">
     <div class="glass-card">
-      <div class="pill-tag warn"><span class="warn-dot"></span>CORE MAINTENANCE</div>
+      <div id="maintBadge" class="pill-tag warn"><span class="warn-dot"></span>CORE MAINTENANCE</div>
       <h1 class="card-title">Обновление системы</h1>
       <p id="maintReasonText" class="card-desc">Приносим свои извинения — идут плановые технические работы на сервере SpaceT-i.</p>
       <button id="retryStatusBtn" class="primary-btn">Проверить соединение</button>
@@ -193,11 +213,11 @@
     <main id="messagesArea" class="messages-area"></main>
     <div class="bottom-dock">
       <div class="chips-row">
-        <button class="chip" data-prompt="Придумай 5 нестандартных идей для моего проекта">💡 Придумай идею</button>
-        <button class="chip" data-prompt="Помоги трезво разобрать одну сложную ситуацию">🧭 Разбери ситуацию</button>
-        <button class="chip" data-prompt="Напиши сильный, живой и убедительный текст">✍️ Напиши текст</button>
-        <button class="chip" data-prompt="Объясни сложную тему простым и понятным языком">⚡ Объясни просто</button>
-        <button class="chip" data-prompt="Давай устроим мозговой штурм и найдём лучшее решение">🚀 Мозговой штурм</button>
+        <button type="button" class="chip" data-prompt="Придумай 5 нестандартных идей для моего проекта">💡 Придумай идею</button>
+        <button type="button" class="chip" data-prompt="Помоги трезво разобрать одну сложную ситуацию">🧭 Разбери ситуацию</button>
+        <button type="button" class="chip" data-prompt="Напиши сильный, живой и убедительный текст">✍️ Напиши текст</button>
+        <button type="button" class="chip" data-prompt="Объясни сложную тему простым и понятным языком">⚡ Объясни просто</button>
+        <button type="button" class="chip" data-prompt="Давай устроим мозговой штурм и найдём лучшее решение">🚀 Мозговой штурм</button>
       </div>
       <form id="chatForm" class="input-bar">
         <input id="chatInput" class="chat-input" type="text" placeholder="Напишите сообщение AIT-i..." autocomplete="off" />
@@ -211,50 +231,25 @@
 
     (function setupPWA() {
       const iconCanvas = document.createElement("canvas");
-      iconCanvas.width = 512;
-      iconCanvas.height = 512;
+      iconCanvas.width = 512; iconCanvas.height = 512;
       const ictx = iconCanvas.getContext("2d");
-
-      ictx.fillStyle = "#030407";
-      ictx.fillRect(0, 0, 512, 512);
-
-      ictx.strokeStyle = "rgba(147, 197, 253, 0.35)";
-      ictx.lineWidth = 6;
-      ictx.beginPath();
-      ictx.ellipse(256, 256, 195, 78, -Math.PI / 6, 0, Math.PI * 2);
-      ictx.stroke();
-
+      ictx.fillStyle = "#030407"; ictx.fillRect(0, 0, 512, 512);
+      ictx.strokeStyle = "rgba(147, 197, 253, 0.35)"; ictx.lineWidth = 6;
+      ictx.beginPath(); ictx.ellipse(256, 256, 195, 78, -Math.PI / 6, 0, Math.PI * 2); ictx.stroke();
       const grad = ictx.createRadialGradient(215, 210, 15, 256, 256, 125);
-      grad.addColorStop(0, "#ffffff");
-      grad.addColorStop(0.35, "#cbd5e1");
-      grad.addColorStop(0.8, "#334155");
-      grad.addColorStop(1, "#090d16");
-      ictx.fillStyle = grad;
-      ictx.beginPath();
-      ictx.arc(256, 256, 120, 0, Math.PI * 2);
-      ictx.fill();
-
-      ictx.fillStyle = "#05070c";
-      ictx.font = "800 54px -apple-system, BlinkMacSystemFont, sans-serif";
-      ictx.textAlign = "center";
-      ictx.textBaseline = "middle";
-      ictx.fillText("AIT-i", 256, 260);
-
+      grad.addColorStop(0, "#ffffff"); grad.addColorStop(0.35, "#cbd5e1"); grad.addColorStop(0.8, "#334155"); grad.addColorStop(1, "#090d16");
+      ictx.fillStyle = grad; ictx.beginPath(); ictx.arc(256, 256, 120, 0, Math.PI * 2); ictx.fill();
+      ictx.fillStyle = "#05070c"; ictx.font = "800 54px -apple-system, BlinkMacSystemFont, sans-serif";
+      ictx.textAlign = "center"; ictx.textBaseline = "middle"; ictx.fillText("AIT-i", 256, 260);
       const iconDataUrl = iconCanvas.toDataURL("image/png");
       document.getElementById("appleIcon").href = iconDataUrl;
-
       const manifest = {
-        name: "AIT-i V3 — SpaceT-i",
-        short_name: "AIT-i",
-        start_url: ".",
-        display: "standalone",
-        background_color: "#030407",
-        theme_color: "#030407",
-        icons: [{ src: iconDataUrl, sizes: "512x512", type: "image/png" }]
+        name: "AIT-i V3 — SpaceT-i", short_name: "AIT-i", start_url: ".", display: "standalone",
+        background_color: "#030407", theme_color: "#030407", icons: [{ src: iconDataUrl, sizes: "512x512", type: "image/png" }]
       };
-      const blob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
-      document.getElementById("appManifest").href = URL.createObjectURL(blob);
+      document.getElementById("appManifest").href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/json" }));
     })();
+
     const canvas = document.getElementById("spaceCanvas");
     const ctx = canvas.getContext("2d");
     let width, height, stars = [], shootingStars = [];
@@ -278,8 +273,8 @@
         shootingStars.push({
           x: Math.random() * width * 0.85,
           y: Math.random() * height * 0.35,
-          len: 90 + Math.random() * 90,
-          speed: 11 + Math.random() * 7,
+          len: 120 + Math.random() * 100,
+          speed: 14 + Math.random() * 7,
           angle: Math.PI / 5 + (Math.random() - 0.5) * 0.25,
           alpha: 1
         });
@@ -287,12 +282,12 @@
     }, 3400);
 
     function animateSpace() {
-      ctx.fillStyle = "rgba(3, 4, 7, 0.42)";
+      ctx.fillStyle = "#030407";
       ctx.fillRect(0, 0, width, height);
       const cx = width / 2, cy = height / 2;
       for (const s of stars) {
-        s.z -= 0.65;
-        s.twinkle += 0.03;
+        s.z -= 0.55;
+        s.twinkle += 0.035;
         if (s.z <= 1) {
           s.x = (Math.random() - 0.5) * width * 1.6;
           s.y = (Math.random() - 0.5) * height * 1.6;
@@ -300,9 +295,9 @@
         }
         const k = 320 / s.z, px = s.x * k + cx, py = s.y * k + cy;
         if (px < 0 || px > width || py < 0 || py > height) continue;
-        const size = Math.max(0.5, (1 - s.z / width) * 2.3);
-        const alpha = (0.45 + 0.55 * Math.sin(s.twinkle)) * (1 - s.z / width);
-        ctx.fillStyle = `rgba(235, 242, 255, ${alpha.toFixed(2)})`;
+        const size = Math.max(0.5, (1 - s.z / width) * 2.2);
+        const alpha = (0.4 + 0.6 * Math.sin(s.twinkle)) * (1 - s.z / width);
+        ctx.fillStyle = `rgba(240, 245, 255, ${alpha.toFixed(2)})`;
         ctx.beginPath();
         ctx.arc(px, py, size, 0, Math.PI * 2);
         ctx.fill();
@@ -313,17 +308,18 @@
         const endY = st.y - Math.sin(st.angle) * st.len;
         const grad = ctx.createLinearGradient(st.x, st.y, endX, endY);
         grad.addColorStop(0, `rgba(255, 255, 255, ${st.alpha})`);
+        grad.addColorStop(0.35, `rgba(224, 242, 254, ${(st.alpha * 0.6).toFixed(2)})`);
         grad.addColorStop(1, "rgba(147, 197, 253, 0)");
         ctx.strokeStyle = grad;
-        ctx.lineWidth = 1.6;
+        ctx.lineWidth = 2.2;
         ctx.beginPath();
         ctx.moveTo(st.x, st.y);
         ctx.lineTo(endX, endY);
         ctx.stroke();
         st.x += Math.cos(st.angle) * st.speed;
         st.y += Math.sin(st.angle) * st.speed;
-        st.alpha -= 0.018;
-        if (st.alpha <= 0 || st.x > width + 100 || st.y > height + 100) shootingStars.splice(i, 1);
+        st.alpha -= 0.025;
+        if (st.alpha <= 0 || st.x > width + 120 || st.y > height + 120) shootingStars.splice(i, 1);
       }
       requestAnimationFrame(animateSpace);
     }
@@ -346,6 +342,11 @@
       conversation = JSON.parse(localStorage.getItem("aiti_history") || "[]");
     } catch (e) {
       conversation = [];
+    }
+
+    function getCurrentTime() {
+      const now = new Date();
+      return String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
     }
 
     function saveHistory() {
@@ -409,7 +410,7 @@
       chatScreen.classList.remove("hidden");
       if (messagesArea.children.length === 0) {
         if (conversation.length > 0) {
-          conversation.forEach((m) => appendMessage(m.role === "user" ? "user" : "ai", m.content, false));
+          conversation.forEach((m) => appendMessage(m.role === "user" ? "user" : "ai", m.content, m.time || "", false));
           messagesArea.scrollTop = messagesArea.scrollHeight;
         } else {
           addWelcomeMessage();
@@ -421,6 +422,7 @@
       appendMessage(
         "ai",
         `Рад приветствовать, ${userName}! Я AIT-i V3 — интеллектуальный ассистент от «Space Technology Design Bureau» — «SpaceT-i».\n\nГотов к живому общению на высшем уровне: помогу с идеями, текстами, разбором сложных вопросов, планами или просто поддержу умный диалог. О чём поговорим?`,
+        getCurrentTime(),
         false
       );
     }
@@ -430,20 +432,35 @@
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
-        .replace(/```([\s\(\S\)]*?)```/g, "<pre>$1</pre>")
+        .replace(/```([\s\S]*?)```/g, "<pre>$1</pre>")
         .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
         .replace(/\n/g, "<br>");
     }
 
-    function appendMessage(role, text, scroll = true) {
-      const div = document.createElement("div");
-      div.className = `msg ${role}`;
-      div.innerHTML = role === "ai"
-        ? `<div class="msg-label"><span></span>AIT-I V3</div><div>${formatText(text)}</div>`
-        : formatText(text);
-      messagesArea.appendChild(div);
+    function appendMessage(role, text, timeStr = "", scroll = true, isGenerating = false) {
+      const wrap = document.createElement("div");
+      wrap.className = `msg-wrap ${role}`;
+
+      const timeEl = document.createElement("div");
+      timeEl.className = "msg-time";
+      timeEl.textContent = timeStr || getCurrentTime();
+      wrap.appendChild(timeEl);
+
+      const bubble = document.createElement("div");
+      bubble.className = `msg ${role}`;
+
+      if (isGenerating) {
+        bubble.innerHTML = `<div class="msg-label"><span></span>AIT-I V3</div><div class="gen-pulse">Генерирую <span class="gen-dots"><span>.</span><span>.</span><span>.</span></span></div>`;
+      } else if (role === "ai") {
+        bubble.innerHTML = `<div class="msg-label"><span></span>AIT-I V3</div><div>${formatText(text)}</div>`;
+      } else {
+        bubble.innerHTML = formatText(text);
+      }
+
+      wrap.appendChild(bubble);
+      messagesArea.appendChild(wrap);
       if (scroll) messagesArea.scrollTop = messagesArea.scrollHeight;
-      return div;
+      return bubble;
     }
 
     document.getElementById("resetBtn").addEventListener("click", () => {
@@ -453,24 +470,43 @@
       addWelcomeMessage();
     });
 
+    // Защита от случайных тапов при свайпе подсказок и при нажатии на поле ввода
     document.querySelectorAll(".chip").forEach((chip) => {
-      chip.addEventListener("click", () => {
+      let startX = 0, startY = 0;
+      chip.addEventListener("touchstart", (e) => {
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+      }, { passive: true });
+
+      chip.addEventListener("click", (e) => {
+        if (document.activeElement === chatInput) return;
         chatInput.value = chip.dataset.prompt;
-        chatForm.dispatchEvent(new Event("submit"));
+        chatForm.requestSubmit();
       });
     });
 
-    let badgeTaps = 0, tapTimer = null;
-    document.getElementById("versionBadge").addEventListener("click", () => {
-      badgeTaps++;
-      clearTimeout(tapTimer);
-      tapTimer = setTimeout(() => { badgeTaps = 0; }, 1500);
-      if (badgeTaps >= 5) {
-        badgeTaps = 0;
-        document.getElementById("adminStatusMsg").textContent = "";
-        adminModal.classList.remove("hidden");
-      }
+    chatInput.addEventListener("touchend", (e) => {
+      e.stopPropagation();
+      chatInput.focus();
     });
+
+    // Секретная админка: 5 тапов по V3 в чате ИЛИ 5 тапов по CORE MAINTENANCE на экране техработ
+    function attachAdminTrigger(el) {
+      if (!el) return;
+      let taps = 0, timer = null;
+      el.addEventListener("click", () => {
+        taps++;
+        clearTimeout(timer);
+        timer = setTimeout(() => { taps = 0; }, 1600);
+        if (taps >= 5) {
+          taps = 0;
+          document.getElementById("adminStatusMsg").textContent = "";
+          adminModal.classList.remove("hidden");
+        }
+      });
+    }
+    attachAdminTrigger(document.getElementById("versionBadge"));
+    attachAdminTrigger(document.getElementById("maintBadge"));
 
     document.getElementById("closeAdminBtn").addEventListener("click", () => {
       adminModal.classList.add("hidden");
@@ -499,12 +535,16 @@
           return;
         }
         statusEl.textContent = data.active ? "Режим техработ ВКЛЮЧЁН для всех!" : "Сервер в штатном режиме!";
-        if (data.active) {
-          setTimeout(() => {
-            adminModal.classList.add("hidden");
+        setTimeout(() => {
+          adminModal.classList.add("hidden");
+          if (data.active) {
             showMaintenance(data.reason);
-          }, 900);
-        }
+          } else {
+            maintScreen.classList.add("hidden");
+            if (userName) enterChat();
+            else nameScreen.classList.remove("hidden");
+          }
+        }, 800);
       } catch (err) {
         statusEl.textContent = "Ошибка сети: " + err.message;
       }
@@ -516,15 +556,16 @@
     chatForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const text = chatInput.value.trim();
-      if (!text) return;
+      if (!text || sendBtn.disabled) return;
 
+      const msgTime = getCurrentTime();
       chatInput.value = "";
-      appendMessage("user", text);
-      conversation.push({ role: "user", content: text });
+      appendMessage("user", text, msgTime);
+      conversation.push({ role: "user", content: text, time: msgTime });
       saveHistory();
       sendBtn.disabled = true;
 
-      const typingDiv = appendMessage("ai", "Формулирую ответ...");
+      const typingBubble = appendMessage("ai", "", getCurrentTime(), true, true);
 
       try {
         const response = await fetch(BACKEND_URL, {
@@ -532,7 +573,7 @@
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
             userName: userName,
-            history: conversation.slice(-12)
+            history: conversation.slice(-12).map((m) => ({ role: m.role, content: m.content }))
           })
         });
 
@@ -540,7 +581,7 @@
         const data = await response.json();
 
         if (data.maintenance) {
-          typingDiv.remove();
+          typingBubble.parentElement.remove();
           conversation.pop();
           saveHistory();
           showMaintenance(data.reason);
@@ -550,11 +591,14 @@
         if (data.error) throw new Error(data.error);
 
         const reply = data.reply;
-        conversation.push({ role: "assistant", content: reply });
+        const replyTime = getCurrentTime();
+        conversation.push({ role: "assistant", content: reply, time: replyTime });
         saveHistory();
-        typingDiv.innerHTML = `<div class="msg-label"><span></span>AIT-I V3</div><div>${formatText(reply)}</div>`;
+        typingBubble.parentElement.querySelector(".msg-time").textContent = replyTime;
+        typingBubble.innerHTML = `<div class="msg-label"><span></span>AIT-I V3</div><div>${formatText(reply)}</div>`;
       } catch (err) {
-        typingDiv.innerHTML = `<div class="msg-label"><span></span>AIT-I V3</div><div>Ошибка соединения: ${err.message}</div>`;
+      } catch (err) {
+        typingBubble.innerHTML = `<div class="msg-label"><span></span>AIT-I V3</div><div>Ошибка соединения: ${err.message}</div>`;
       } finally {
         sendBtn.disabled = false;
         messagesArea.scrollTop = messagesArea.scrollHeight;
