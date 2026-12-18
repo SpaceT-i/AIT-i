@@ -597,7 +597,6 @@
         typingBubble.parentElement.querySelector(".msg-time").textContent = replyTime;
         typingBubble.innerHTML = `<div class="msg-label"><span></span>AIT-I V3</div><div>${formatText(reply)}</div>`;
       } catch (err) {
-      } catch (err) {
         typingBubble.innerHTML = `<div class="msg-label"><span></span>AIT-I V3</div><div>Ошибка соединения: ${err.message}</div>`;
       } finally {
         sendBtn.disabled = false;
